@@ -1,0 +1,6 @@
+pymupdf
+python-dotenv
+pytest
+sentence-transformers
+chromadb
+groq

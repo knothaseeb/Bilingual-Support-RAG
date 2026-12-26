@@ -1,13 +1,18 @@
-@"
+
 # Virtual environment
 venv/
+.venv/
+
+# Environment variables and API keys
+.env
+.env.*
+
+# Keep the example environment file public
+!.env.example
 
 # Python cache
 __pycache__/
 *.py[cod]
-
-# Environment variables and API keys
-.env
 
 # IDE settings
 .vscode/
@@ -17,7 +22,13 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Operating system
+# Persistent vector database
+storage/
+chroma_db/
+
+# Logs
+*.log
+
+# OS files
 .DS_Store
 Thumbs.db
-"@ | Set-Content .gitignore
