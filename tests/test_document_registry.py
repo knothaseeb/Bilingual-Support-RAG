@@ -134,7 +134,6 @@ def test_failed_ingestion_does_not_modify_registry(tmp_path):
 
     inspection = registry.inspect_document(pdf_path)
 
-    # Simulate ingestion failure by not committing.
     next_inspection = registry.inspect_document(pdf_path)
 
     assert inspection["status"] == "new"
@@ -156,8 +155,6 @@ def test_modified_document_is_not_committed_automatically(tmp_path):
     pdf_path.write_bytes(b"Updated refund policy")
 
     update_inspection = registry.inspect_document(pdf_path)
-
-    # Inspection must not change the registered version.
     repeated_inspection = registry.inspect_document(pdf_path)
 
     assert update_inspection["status"] == "updated"
@@ -202,10 +199,7 @@ def test_commit_rejects_document_changed_after_inspection(tmp_path):
 
     inspection = registry.inspect_document(pdf_path)
 
-    # Modify the file after inspection but before commitment.
-    pdf_path.write_bytes(
-        b"Changed refund policy"
-    )
+    pdf_path.write_bytes(b"Changed refund policy")
 
     with pytest.raises(
         ValueError,
@@ -213,7 +207,6 @@ def test_commit_rejects_document_changed_after_inspection(tmp_path):
     ):
         registry.commit_document(inspection)
 
-    # The failed commitment must not register the document.
     next_inspection = registry.inspect_document(pdf_path)
 
     assert next_inspection["status"] == "new"
@@ -239,7 +232,6 @@ def test_get_active_document_versions(tmp_path):
     registry.commit_document(refund_v1)
     registry.commit_document(delivery_v1)
 
-    # Update only the refund policy.
     refund_pdf.write_bytes(b"Updated refund policy")
 
     refund_v2 = registry.inspect_document(refund_pdf)
@@ -382,3 +374,123 @@ def test_delete_document_record_after_marking(tmp_path):
 
     assert registry.get_active_document_versions() == {}
     assert registry.get_pending_deletions() == []
+
+
+def test_list_documents_empty_registry(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    assert registry.list_documents() == []
+
+
+def test_list_documents_returns_registered_document(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    pdf_path = create_pdf(
+        tmp_path / "refund_policy.pdf",
+        b"Original refund policy"
+    )
+
+    document_id = register_document(registry, pdf_path)
+
+    documents = registry.list_documents()
+
+    assert len(documents) == 1
+    assert documents[0]["document_id"] == document_id
+    assert documents[0]["filename"] == "refund_policy.pdf"
+    assert documents[0]["version"] == 1
+    assert documents[0]["status"] == "active"
+    assert documents[0]["created_at"] is not None
+    assert documents[0]["updated_at"] is not None
+
+
+def test_list_documents_returns_multiple_documents(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    refund_pdf = create_pdf(
+        tmp_path / "refund_policy.pdf",
+        b"Refund policy"
+    )
+
+    delivery_pdf = create_pdf(
+        tmp_path / "delivery_policy.pdf",
+        b"Delivery policy"
+    )
+
+    register_document(registry, refund_pdf)
+    register_document(registry, delivery_pdf)
+
+    documents = registry.list_documents()
+
+    assert len(documents) == 2
+
+    filenames = {
+        document["filename"]
+        for document in documents
+    }
+
+    assert filenames == {
+        "refund_policy.pdf",
+        "delivery_policy.pdf"
+    }
+
+
+def test_list_documents_includes_pending_deletion(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    pdf_path = create_pdf(
+        tmp_path / "refund_policy.pdf",
+        b"Original refund policy"
+    )
+
+    document_id = register_document(registry, pdf_path)
+
+    registry.mark_document_deleting(document_id)
+
+    documents = registry.list_documents()
+
+    assert len(documents) == 1
+    assert documents[0]["document_id"] == document_id
+    assert documents[0]["status"] == "deleting"
+
+
+def test_get_document_returns_complete_record(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    pdf_path = create_pdf(
+        tmp_path / "refund_policy.pdf",
+        b"Original refund policy"
+    )
+
+    document_id = register_document(registry, pdf_path)
+
+    document = registry.get_document(document_id)
+
+    assert document is not None
+    assert document["document_id"] == document_id
+    assert document["filename"] == "refund_policy.pdf"
+    assert document["file_path"] == str(pdf_path.resolve())
+    assert document["version"] == 1
+    assert document["status"] == "active"
+    assert document["content_hash"] is not None
+
+
+def test_get_document_returns_none_for_unknown_id(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    assert registry.get_document("unknown-document-id") is None
+
+
+def test_list_documents_does_not_expose_internal_file_paths(tmp_path):
+    registry = DocumentRegistry(tmp_path / "registry.db")
+
+    pdf_path = create_pdf(
+        tmp_path / "refund_policy.pdf",
+        b"Original refund policy"
+    )
+
+    register_document(registry, pdf_path)
+
+    documents = registry.list_documents()
+
+    assert len(documents) == 1
+    assert "file_path" not in documents[0]

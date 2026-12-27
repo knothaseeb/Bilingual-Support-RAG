@@ -1,3 +1,4 @@
+
 import os
 
 from dotenv import load_dotenv
@@ -25,11 +26,12 @@ class LLMClient:
         system_prompt,
         user_prompt,
         temperature=0.2,
-        max_tokens=1024
+        max_tokens=1024,
+        response_format=None
     ):
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
+        request_options = {
+            "model": self.model,
+            "messages": [
                 {
                     "role": "system",
                     "content": system_prompt
@@ -39,8 +41,15 @@ class LLMClient:
                     "content": user_prompt
                 }
             ],
-            temperature=temperature,
-            max_tokens=max_tokens
+            "temperature": temperature,
+            "max_tokens": max_tokens
+        }
+
+        if response_format is not None:
+            request_options["response_format"] = response_format
+
+        response = self.client.chat.completions.create(
+            **request_options
         )
 
         return response.choices[0].message.content

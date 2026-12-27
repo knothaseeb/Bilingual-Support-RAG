@@ -4,3 +4,8 @@ pytest
 sentence-transformers
 chromadb
 groq
+fastapi
+uvicorn[standard]
+httpx
+python-multipart
+streamlit

@@ -279,6 +279,55 @@ class DocumentRegistry:
             "version": inspection["version"]
         }
 
+    def list_documents(self):
+        with sqlite3.connect(self.database_path) as connection:
+            connection.row_factory = sqlite3.Row
+
+            rows = connection.execute(
+                """
+                SELECT
+                    document_id,
+                    filename,
+                    version,
+                    status,
+                    created_at,
+                    updated_at
+                FROM documents
+                ORDER BY created_at DESC
+                """
+            ).fetchall()
+
+        return [dict(row) for row in rows]
+
+    def get_document(self, document_id):
+        if not isinstance(document_id, str) or not document_id.strip():
+            raise ValueError("Document ID cannot be empty.")
+
+        with sqlite3.connect(self.database_path) as connection:
+            connection.row_factory = sqlite3.Row
+
+            row = connection.execute(
+                """
+                SELECT
+                    document_id,
+                    file_path,
+                    filename,
+                    content_hash,
+                    version,
+                    status,
+                    created_at,
+                    updated_at
+                FROM documents
+                WHERE document_id = ?
+                """,
+                (document_id,)
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
+
     def get_active_document_versions(self):
         with sqlite3.connect(self.database_path) as connection:
             rows = connection.execute(

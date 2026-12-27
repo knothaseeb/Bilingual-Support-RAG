@@ -263,6 +263,15 @@ class RAGPipeline:
                     "missing source citations."
                 )
 
+        elif answerability["status"] == "conflicting":
+            answer = (
+                "I found conflicting information in the available "
+                "documents. "
+                f"{answerability['explanation']} "
+                "Please contact the support team to confirm which "
+                "policy is currently applicable."
+            )
+
         elif answerability["status"] == "contradicted":
             answer = (
                 "The available documents indicate that "
