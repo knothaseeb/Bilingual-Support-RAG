@@ -1,8 +1,36 @@
 import re
+import unicodedata
 
 
 class CitationValidator:
+
+    @staticmethod
+    def _normalize_value(value):
+        """
+        Normalize Unicode punctuation and whitespace
+        without changing the underlying source identity.
+        """
+
+        value = unicodedata.normalize("NFKC", str(value))
+
+        normalized = []
+
+        for character in value:
+            if unicodedata.category(character) == "Pd":
+                normalized.append("-")
+            elif character == "\u2212":
+                normalized.append("-")
+            else:
+                normalized.append(character)
+
+        value = "".join(normalized)
+
+        value = re.sub(r"\s+", " ", value)
+
+        return value.strip().casefold()
+
     def validate(self, answer, retrieved_chunks):
+
         if not answer or not answer.strip():
             return {
                 "valid": False,
@@ -29,7 +57,9 @@ class CitationValidator:
 
         valid_sources = {
             (
-                chunk.get("source", "unknown").strip(),
+                self._normalize_value(
+                    chunk.get("source", "unknown")
+                ),
                 str(chunk["page_number"])
             )
             for chunk in retrieved_chunks
@@ -38,8 +68,9 @@ class CitationValidator:
         invalid_citations = []
 
         for source, page_number in citations:
+
             citation = (
-                source.strip(),
+                self._normalize_value(source),
                 page_number
             )
 

@@ -1,4 +1,3 @@
-
 import os
 
 from dotenv import load_dotenv
@@ -26,7 +25,7 @@ class LLMClient:
         system_prompt,
         user_prompt,
         temperature=0.2,
-        max_tokens=1024,
+        max_tokens=4096,
         response_format=None
     ):
         request_options = {
@@ -52,4 +51,9 @@ class LLMClient:
             **request_options
         )
 
-        return response.choices[0].message.content
+        if not response.choices:
+            raise RuntimeError(
+                "The language model returned no response choices."
+            )
+
+        return response.choices[0].message.content or ""

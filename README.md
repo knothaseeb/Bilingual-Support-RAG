@@ -1,15 +1,87 @@
-
 # Bilingual Support & Policy RAG Service
 
-A bilingual customer support assistant powered by Retrieval-Augmented Generation (RAG). It answers customer questions using company policies, FAQs, and documentation in English and Roman Urdu.
+A bilingual, document-based customer support assistant powered by Retrieval-Augmented Generation (RAG). It allows organizations to upload their PDF documents and ask questions about the information contained in them in English and Roman Urdu.
 
-The project focuses on grounded responses, multilingual retrieval, answerability checking, conflict detection, source traceability, and safe document lifecycle management.
+The system retrieves relevant information from uploaded documents and uses that information to generate evidence-grounded answers. It also includes answerability checking, conflicting-information detection, citation validation, and document version management.
+
+**Technology Stack:** Python 3.12 · FastAPI · Streamlit · ChromaDB · SQLite · Groq
+
+**Language Model:** OpenAI GPT-OSS 20B
+
+**Embedding Model:** `intfloat/multilingual-e5-small`
+
+**Supported Languages:** English and Roman Urdu
+
+**PDF Upload Limit:** 10 MB per file
+
+**Automated Tests:** 132 passing
+
+**Retrieval Benchmark:** 100% Recall@1 and Recall@3 on a 20-question synthetic dataset.
+
+## Application Demo
+
+### Document Upload & Management
+
+Users can upload PDF documents and manage their availability in the application.
+
+![Document Upload and Management](docs/images/document-upload.png)
+
+### Chat Interface
+
+Users can ask questions about uploaded documents in English or Roman Urdu.
+
+![Bilingual Chat Interface](docs/images/chat-interface.png)
+
+## What Can This Application Do With an Uploaded PDF?
+
+The application is designed for organizations that need to make information in their documents accessible through a question-answering interface.
+
+For example, a company can upload its existing PDF documents, and employees or customers can ask questions about their contents instead of manually searching through lengthy documents.
+
+### Supported Document Types and Use Cases
+
+The system can work with text-based PDFs containing information such as:
+
+| Uploaded PDF | Example questions the application can answer |
+|---|---|
+| HR and employee policies | What is the annual leave entitlement? What is the leave approval process? |
+| Human rights policies | What measures does the company take to prevent forced labour and human trafficking? |
+| Refund and return policies | What is the refund period? Under what conditions can a customer return a product? |
+| Company rules and regulations | What are the employee responsibilities described in the document? |
+| Terms and conditions | What conditions apply to using the company's services? |
+| Product documentation | What features, specifications, or usage instructions are mentioned? |
+| Service documentation | What steps are required to request or use a particular service? |
+| FAQs and support guides | How can a customer resolve a particular issue? |
+
+These are examples of suitable document content, not a guarantee that every question can be answered. The answer depends on whether the uploaded PDF contains sufficient relevant information.
+
+### Example Workflow
+
+1. Upload a company's Human Rights Policy PDF.
+2. The application extracts its text and divides it into smaller overlapping chunks.
+3. The chunks are converted into multilingual embeddings and stored in ChromaDB.
+4. A user asks a question, such as: "What measures does the company take to prevent forced labour?"
+5. The application retrieves relevant sections from the uploaded document.
+6. An answerability check determines whether the retrieved information provides sufficient evidence.
+7. The language model generates an answer using the retrieved context.
+8. Citation validation checks the source references before the response is returned.
+
+Users can ask questions in English or Roman Urdu.
+
+### Important Boundaries
+
+- The application answers questions using uploaded documents; it does not independently know a company's internal policies.
+- It does not train or fine-tune the language model on uploaded PDFs. It retrieves relevant document content at query time.
+- If the documents do not contain sufficient information, the application can abstain rather than invent an answer.
+- If uploaded documents contain conflicting policy information, the application can identify and explain the conflict.
+- Only text-based PDFs with extractable text are currently supported. Scanned PDFs and image-only documents requiring OCR are not supported.
+- The application does not guarantee that every generated answer is correct. Answerability and conflict detection rely on language-model judgments and require further real-world evaluation.
 
 ## Project Overview
 
 Customer support systems often need to answer questions using large collections of company documents. General-purpose language models can produce unsupported answers when they lack the required information.
 
-This project addresses that problem by retrieving relevant information from company documents and using it as evidence when generating responses.
+This project addresses that problem by retrieving relevant information from uploaded company documents and using it as evidence when generating responses.
 
 The architecture separates document ingestion, retrieval, answer generation, API services, and the user interface to support future reuse across different organizations.
 
@@ -170,7 +242,7 @@ The architecture separates document ingestion, retrieval, answer generation, API
 ## Project Structure
 
 ```text
-Bilingual_Support_RAG/
+Bilingual-Support-RAG/
 |
 |-- api/
 |   |-- routes/
@@ -215,23 +287,38 @@ Bilingual_Support_RAG/
 
 ## Getting Started
 
+### Prerequisites
+
+- Python 3.12
+- Git
+- A Groq API key
+
 ### 1. Clone the repository
 
-```powershell
+```bash
 git clone https://github.com/knothaseeb/Bilingual-Support-RAG.git
 cd Bilingual-Support-RAG
 ```
 
 ### 2. Create and activate a virtual environment
 
+**Windows PowerShell:**
+
 ```powershell
 python -m venv venv
 venv\Scripts\Activate.ps1
 ```
 
+**macOS / Linux:**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
 ### 3. Install dependencies
 
-```powershell
+```bash
 python -m pip install -r requirements.txt
 python -m pip install -e .
 ```
@@ -247,7 +334,7 @@ GROQ_API_KEY=your_groq_api_key_here
 LLM_MODEL=openai/gpt-oss-20b
 ```
 
-Obtain an API key from the Groq developer console.
+Obtain an API key from the [Groq Developer Console](https://console.groq.com/).
 
 **Security:** Never commit your `.env` file or expose API credentials publicly.
 
@@ -255,7 +342,7 @@ Obtain an API key from the Groq developer console.
 
 Open Terminal 1 from the project root with the virtual environment activated:
 
-```powershell
+```bash
 uvicorn api.main:app --reload
 ```
 
@@ -275,7 +362,7 @@ Health check:
 
 Open Terminal 2, activate the same virtual environment, and run:
 
-```powershell
+```bash
 python -m streamlit run ui/app.py
 ```
 
@@ -304,7 +391,7 @@ The answerability dataset contains 11 English and 2 Roman Urdu questions, includ
 
 From Terminal 3:
 
-```powershell
+```bash
 python -m evaluation.runner
 ```
 
@@ -324,7 +411,7 @@ Run the retrieval evaluation first to prepare the evaluation database.
 
 Then execute:
 
-```powershell
+```bash
 python -m evaluation.answerability_runner
 ```
 
@@ -340,7 +427,7 @@ This workflow:
 
 Results from the initial synthetic evaluation:
 
-**Retrieval evaluation**
+**Retrieval Evaluation**
 
 | Metric | Overall | English | Roman Urdu |
 |---|---:|---:|---:|
@@ -349,7 +436,7 @@ Results from the initial synthetic evaluation:
 | Recall@3 | 100% | 100% | 100% |
 | MRR | 1.0000 | 1.0000 | 1.0000 |
 
-**Answerability evaluation**
+**Answerability Evaluation**
 
 | Group | Correct | Accuracy |
 |---|---:|---:|
@@ -365,7 +452,7 @@ These results reflect the current small synthetic benchmark. They should not be 
 
 Run the automated regression suite from Terminal 3:
 
-```powershell
+```bash
 pytest tests/ -v --ignore=tests/test_answerability_live.py
 ```
 
@@ -390,43 +477,15 @@ Test coverage includes:
 - Evaluation metrics.
 - Customer-facing answer formatting.
 
-## Current Development Status
+## Roadmap
 
-### Implemented
-- Core RAG pipeline.
-- PDF ingestion and text extraction.
-- Multilingual embedding integration.
-- ChromaDB vector storage.
-- Semantic retrieval.
-- Groq LLM integration.
-- Evidence-based answerability checking.
-- Unsupported-question abstention.
-- Conflicting policy detection and explanation.
-- Citation validation.
-- SQLite document registration and version management.
-- Safe document update and deletion workflows.
-- FastAPI backend and REST endpoints.
-- Streamlit frontend and document management workspace.
-- Retrieval and answerability evaluation benchmarks.
-- Automated unit and integration tests.
+The following improvements are planned for future development:
 
-### Remaining Development
-- Authentication and role-based authorization.
-- Production security and operational safeguards.
-- Docker configuration and deployment preparation.
-- Final documentation and release verification.
-
-Multi-company data isolation and more extensive enterprise capabilities are future extensions rather than part of the current implementation.
-
-## Design Goals
-
-- **Grounded responses:** Use retrieved company documentation as evidence.
-- **Reliable abstention:** Avoid unsupported answers.
-- **Conflict awareness:** Identify conflicting information rather than arbitrarily choosing a policy.
-- **Traceability:** Preserve source references in backend responses.
-- **Multilingual support:** Handle English and Roman Urdu questions.
-- **Reusable architecture:** Support future organization-specific document collections.
-- **Maintainability:** Keep application layers modular and independently testable.
+- **Authentication and Authorization:** Introduce user authentication and role-based access control.
+- **Multi-Company Data Isolation:** Support separate document collections and data boundaries for different organizations.
+- **OCR Support:** Add Optical Character Recognition as a fallback for scanned PDFs and image-based documents that do not contain extractable text.
+- **Expanded Multilingual Evaluation:** Increase Roman Urdu answerability test coverage and evaluate additional language variations.
+- **Production Deployment:** Introduce Docker configuration, deployment preparation, and additional security and operational safeguards.
 
 ## Limitations
 
@@ -440,6 +499,8 @@ Conflict detection and answerability classification rely on LLM judgments and re
 
 The current evaluation uses a small synthetic policy dataset. Larger, independently prepared datasets and real-world company documents are needed for more reliable performance assessment.
 
+The current PDF ingestion pipeline extracts digitally stored text. Scanned image-based PDFs requiring OCR are not yet supported.
+
 ## Author
 
 **Haseeb Malik**
@@ -448,4 +509,4 @@ GitHub: https://github.com/knothaseeb
 
 ---
 
-*This project is a work in progress. Features and architecture may evolve as development continues.*
+*This project is actively developed, with additional reliability, evaluation, and deployment improvements planned.*

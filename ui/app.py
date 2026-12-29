@@ -102,7 +102,7 @@ st.markdown(
     }
 
     section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
-        padding-top: 0.15rem !important;
+        padding-top: 0rem !important;
     }
 
     section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
@@ -123,7 +123,7 @@ st.markdown(
         align-items: center;
         gap: 12px;
         padding: 0px 4px 22px 4px;
-        margin-top: -4px;
+        margin-top: -20px;
     }
 
     .sidebar-brand-icon {
@@ -189,6 +189,10 @@ st.markdown(
     }
 
     /* Sidebar buttons */
+
+    section[data-testid="stSidebar"] div.st-key-sidebar_new_chat button p {
+    transform: translateX(-8px);
+    }
 
     section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
         width: 100%;
@@ -260,6 +264,7 @@ st.markdown(
         font-size: 11px;
         font-weight: 650;
         padding: 5px 8px;
+        margin-top: 12px;
     }
 
     .sidebar-empty {
@@ -289,7 +294,7 @@ st.markdown(
     .block-container {
         max-width: 1180px;
         padding-top: 1.5rem !important;
-        padding-bottom: 5rem !important;
+        padding-bottom: 0.5rem !important;
     }
 
     h1, h2, h3, h4, p, label {
@@ -466,10 +471,10 @@ st.markdown(
     }
 
     [data-testid="stChatInput"]:focus-within {
-    border-color: var(--espresso) !important;
-    box-shadow: 0 0 0 3px rgba(43,33,24,0.08) !important;
+        border-color: var(--espresso) !important;
+        box-shadow: 0 0 0 3px rgba(43,33,24,0.08) !important;
     }
-    
+
     [data-testid="stChatInput"] textarea {
         color: var(--espresso) !important;
         background: transparent !important;
@@ -671,6 +676,15 @@ def create_conversation():
     )
 
 
+def start_new_chat():
+    create_conversation()
+
+    st.session_state.navigation = "Chat"
+    st.session_state.pending_question = None
+    st.session_state.conversation_to_delete = None
+    st.session_state.clear_conversation_confirm = False
+
+
 def initialize_session():
     defaults = {
         "navigation": "Chat",
@@ -816,6 +830,20 @@ def render_sidebar():
 
         st.markdown(
             '<div class="sidebar-divider"></div>',
+            unsafe_allow_html=True
+        )
+
+        # New Chat button above conversation history
+        st.button(
+            "+ New Chat",
+            key="sidebar_new_chat",
+            use_container_width=True,
+            on_click=start_new_chat
+        )
+
+        # Extra spacing before conversation history
+        st.markdown(
+            '<div style="height: 12px;"></div>',
             unsafe_allow_html=True
         )
 
