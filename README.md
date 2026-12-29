@@ -371,7 +371,7 @@ pytest tests/ -v --ignore=tests/test_answerability_live.py
 
 The live answerability test is excluded because it requires actual LLM API calls.
 
-**Latest verified result: 131 passed.**
+**Latest verified result: 132 passed.**
 
 Test coverage includes:
 - PDF document loading.
