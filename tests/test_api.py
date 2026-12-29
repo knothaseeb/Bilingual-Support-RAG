@@ -31,6 +31,7 @@ class FakeRAGPipeline:
         self.ingested_paths = []
         self.deleted_document_ids = []
         self.asked_questions = []
+
         self.ask_result = {
             "question": "What is the refund period?",
             "answer": "The refund period is 14 days. [Source: refund_policy.pdf, Page 1]",
@@ -51,6 +52,7 @@ class FakeRAGPipeline:
                 "invalid_citations": []
             }
         }
+
         self.ask_error = None
 
     def ingest_pdf(self, pdf_path):
@@ -121,7 +123,11 @@ def create_test_app(tmp_path, pipeline=None):
     return app, pipeline
 
 
-def test_health_endpoint():
+# --------------------------------------------------
+# PUBLIC ACCESS AND STARTUP TESTS
+# --------------------------------------------------
+
+def test_health_endpoint_is_public():
     app = create_app(
         pipeline_factory=FakeRAGPipeline
     )
@@ -157,6 +163,10 @@ def test_pipeline_initializes_once_during_startup():
 
     assert len(initialized_pipelines) == 1
 
+
+# --------------------------------------------------
+# PUBLIC DOCUMENT API TESTS
+# --------------------------------------------------
 
 def test_document_upload_endpoint(tmp_path):
     app, pipeline = create_test_app(tmp_path)
@@ -298,6 +308,23 @@ def test_document_deletion_preserves_file_outside_managed_storage(tmp_path):
     assert response.json()["status"] == "deleted"
 
     assert external_file.exists()
+
+
+# --------------------------------------------------
+# PUBLIC CHAT API TESTS
+# --------------------------------------------------
+
+def test_chat_endpoint_is_public_without_api_key(tmp_path):
+    app, pipeline = create_test_app(tmp_path)
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/chat",
+            json={"question": "What is the refund period?"}
+        )
+
+    assert response.status_code == 200
+    assert len(pipeline.asked_questions) == 1
 
 
 def test_chat_endpoint_returns_supported_answer(tmp_path):

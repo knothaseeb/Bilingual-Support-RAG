@@ -1,0 +1,56 @@
+
+{
+  "dataset_name": "Bilingual Support RAG Retrieval Evaluation",
+  "version": "1.1",
+  "description": "Benchmark questions for English and Roman Urdu policy retrieval.",
+  "documents": [
+    {
+      "document_id": "evaluation_policy",
+      "source": "evaluation_policy.pdf",
+      "pages": [
+        {
+          "page_number": 1,
+          "text": "Customers can request a refund only within 14 days of purchase. Refund requests must include the original order number. Refund requests submitted without the original order number are not accepted."
+        },
+        {
+          "page_number": 2,
+          "text": "Our customer support team operates from 9 AM to 5 PM, Monday through Friday. Customer support is closed on Saturdays and Sundays."
+        },
+        {
+          "page_number": 3,
+          "text": "Standard delivery takes 3 to 5 business days. Express delivery takes 1 to 2 business days."
+        },
+        {
+          "page_number": 4,
+          "text": "Customers can pay using Visa, Mastercard, and bank transfers."
+        },
+        {
+          "page_number": 5,
+          "text": "Products include a one-year limited warranty covering manufacturing defects."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "EN01", "language": "english", "question": "What is the refund period?", "expected_pages": [1]},
+    {"id": "EN02", "language": "english", "question": "What information is required for a refund request?", "expected_pages": [1]},
+    {"id": "EN03", "language": "english", "question": "When does customer support open?", "expected_pages": [2]},
+    {"id": "EN04", "language": "english", "question": "What are the customer support working hours?", "expected_pages": [2]},
+    {"id": "EN05", "language": "english", "question": "How long does standard delivery take?", "expected_pages": [3]},
+    {"id": "EN06", "language": "english", "question": "How quickly does express delivery arrive?", "expected_pages": [3]},
+    {"id": "EN07", "language": "english", "question": "Which cards are accepted for payment?", "expected_pages": [4]},
+    {"id": "EN08", "language": "english", "question": "Can customers pay through bank transfer?", "expected_pages": [4]},
+    {"id": "EN09", "language": "english", "question": "How long is the product warranty?", "expected_pages": [5]},
+    {"id": "EN10", "language": "english", "question": "What does the product warranty cover?", "expected_pages": [5]},
+    {"id": "RU01", "language": "roman_urdu", "question": "Refund kitne din ke andar mil sakta hai?", "expected_pages": [1]},
+    {"id": "RU02", "language": "roman_urdu", "question": "Refund request ke liye kya zaroori hai?", "expected_pages": [1]},
+    {"id": "RU03", "language": "roman_urdu", "question": "Customer support kis waqt khulti hai?", "expected_pages": [2]},
+    {"id": "RU04", "language": "roman_urdu", "question": "Support team kin dinon mein kaam karti hai?", "expected_pages": [2]},
+    {"id": "RU05", "language": "roman_urdu", "question": "Standard delivery mein kitne din lagte hain?", "expected_pages": [3]},
+    {"id": "RU06", "language": "roman_urdu", "question": "Express delivery kitne din mein pohanchti hai?", "expected_pages": [3]},
+    {"id": "RU07", "language": "roman_urdu", "question": "Payment ke liye kaun se cards use kar sakte hain?", "expected_pages": [4]},
+    {"id": "RU08", "language": "roman_urdu", "question": "Kya bank transfer se payment ho sakti hai?", "expected_pages": [4]},
+    {"id": "RU09", "language": "roman_urdu", "question": "Product ki warranty kitne arsay ki hai?", "expected_pages": [5]},
+    {"id": "RU10", "language": "roman_urdu", "question": "Warranty mein kis qisam ke defects cover hote hain?", "expected_pages": [5]}
+  ]
+}

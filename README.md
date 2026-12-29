@@ -58,13 +58,13 @@ The architecture separates document ingestion, retrieval, answer generation, API
 - Document upload and management workspace.
 - Customer-facing answers hide source references.
 
-### Testing
+### Evaluation and Testing
+- Bilingual retrieval evaluation using a custom benchmark.
+- Recall@1, Recall@3, and Mean Reciprocal Rank (MRR).
+- Live answerability classification evaluation using Groq.
+- English and Roman Urdu evaluation questions.
 - Unit and integration tests using pytest.
-- Document lifecycle testing.
-- API and document-storage testing.
-- Retrieval and answerability testing.
-- Citation validation.
-- Retrieval calibration experiments.
+- Document lifecycle, API, retrieval, and citation testing.
 
 ## Technology Stack
 
@@ -172,38 +172,45 @@ The architecture separates document ingestion, retrieval, answer generation, API
 ```text
 Bilingual_Support_RAG/
 |
-├── api/
-│   ├── routes/
-│   │   ├── chat.py
-│   │   ├── documents.py
-│   │   └── health.py
-│   ├── schemas/
-│   │   └── chat.py
-│   ├── services/
-│   │   └── document_storage.py
-│   ├── dependencies.py
-│   └── main.py
+|-- api/
+|   |-- routes/
+|   |   |-- chat.py
+|   |   |-- documents.py
+|   |   |-- health.py
+|   |-- schemas/
+|   |-- services/
+|   |-- dependencies.py
+|   |-- main.py
 |
-├── src/
-│   └── support_rag/
-│       ├── ingestion/
-│       ├── retrieval/
-│       ├── generation/
-│       └── rag_pipeline.py
+|-- src/
+|   |-- support_rag/
+|       |-- ingestion/
+|       |-- retrieval/
+|       |-- generation/
+|       |-- rag_pipeline.py
 |
-├── ui/
-│   └── app.py
+|-- ui/
+|   |-- app.py
+|   |-- answer_formatting.py
 |
-├── tests/
-├── data/
-├── scripts/
-├── .streamlit/
-│   └── config.toml
-├── .env.example
-├── .gitignore
-├── pyproject.toml
-├── requirements.txt
-└── README.md
+|-- evaluation/
+|   |-- dataset.json
+|   |-- unsupported_questions.json
+|   |-- metrics.py
+|   |-- runner.py
+|   |-- answerability_runner.py
+|
+|-- tests/
+|-- data/
+|-- scripts/
+|-- .streamlit/
+|   |-- config.toml
+|
+|-- .env.example
+|-- .gitignore
+|-- pyproject.toml
+|-- requirements.txt
+|-- README.md
 ```
 
 ## Getting Started
@@ -240,13 +247,13 @@ GROQ_API_KEY=your_groq_api_key_here
 LLM_MODEL=openai/gpt-oss-20b
 ```
 
-Obtain your API key from the Groq developer console.
+Obtain an API key from the Groq developer console.
 
 **Security:** Never commit your `.env` file or expose API credentials publicly.
 
 ### 5. Start the backend
 
-Open **Terminal 1** from the project root with the virtual environment activated:
+Open Terminal 1 from the project root with the virtual environment activated:
 
 ```powershell
 uvicorn api.main:app --reload
@@ -266,7 +273,7 @@ Health check:
 
 ### 6. Start the frontend
 
-Open **Terminal 2**, activate the same virtual environment, and run:
+Open Terminal 2, activate the same virtual environment, and run:
 
 ```powershell
 python -m streamlit run ui/app.py
@@ -278,20 +285,95 @@ Streamlit will display the local address for the application, normally:
 
 Keep the backend running while using the frontend.
 
-## Running Tests
+## Evaluation
 
-Run the core regression suite from **Terminal 3**:
+The project includes separate retrieval and answerability evaluation workflows.
+
+### Evaluation Datasets
+
+| Dataset | Questions | Purpose |
+|---|---:|---|
+| Supported retrieval dataset | 20 | Measure retrieval of relevant policy pages |
+| Answerability dataset | 13 | Measure supported and insufficient classifications |
+
+The supported retrieval dataset contains 10 English and 10 Roman Urdu questions.
+
+The answerability dataset contains 11 English and 2 Roman Urdu questions, including answerable questions requiring a negative response and questions for which the documents do not provide sufficient information.
+
+### 1. Run Retrieval Evaluation
+
+From Terminal 3:
+
+```powershell
+python -m evaluation.runner
+```
+
+This workflow:
+- Loads the synthetic evaluation policy documents.
+- Generates document chunks and embeddings.
+- Recreates a dedicated evaluation vector database.
+- Evaluates supported questions.
+- Reports Recall@1, Recall@3, and MRR.
+- Displays retrieval observations for unsupported questions.
+
+The evaluation database is separate from the application's document database.
+
+### 2. Run Answerability Evaluation
+
+Run the retrieval evaluation first to prepare the evaluation database.
+
+Then execute:
+
+```powershell
+python -m evaluation.answerability_runner
+```
+
+This workflow:
+- Retrieves context for each evaluation question.
+- Sends each question and its retrieved context to the live Groq answerability checker.
+- Compares the predicted classification with the expected classification.
+- Reports overall, language-specific, and category-specific accuracy.
+
+**Note:** This evaluation makes one live Groq API request per question and requires valid environment configuration.
+
+### Benchmark Results
+
+Results from the initial synthetic evaluation:
+
+**Retrieval evaluation**
+
+| Metric | Overall | English | Roman Urdu |
+|---|---:|---:|---:|
+| Questions | 20 | 10 | 10 |
+| Recall@1 | 100% | 100% | 100% |
+| Recall@3 | 100% | 100% | 100% |
+| MRR | 1.0000 | 1.0000 | 1.0000 |
+
+**Answerability evaluation**
+
+| Group | Correct | Accuracy |
+|---|---:|---:|
+| Overall | 13/13 | 100% |
+| English | 11/11 | 100% |
+| Roman Urdu | 2/2 | 100% |
+| Related unsupported | 6/6 | 100% |
+| Unrelated | 7/7 | 100% |
+
+These results reflect the current small synthetic benchmark. They should not be interpreted as proof of production-level retrieval or answerability accuracy.
+
+### Regression Tests
+
+Run the automated regression suite from Terminal 3:
 
 ```powershell
 pytest tests/ -v --ignore=tests/test_answerability_live.py
 ```
 
-The live answerability test is excluded because it requires an actual LLM API call.
+The live answerability test is excluded because it requires actual LLM API calls.
 
-The current regression suite has passed **116 tests**.
+**Latest verified result: 131 passed.**
 
 Test coverage includes:
-
 - PDF document loading.
 - Text chunking.
 - Embedding generation.
@@ -305,6 +387,8 @@ Test coverage includes:
 - Document update and deletion lifecycle.
 - API endpoints and document storage.
 - RAG pipeline behavior.
+- Evaluation metrics.
+- Customer-facing answer formatting.
 
 ## Current Development Status
 
@@ -323,15 +407,16 @@ Test coverage includes:
 - Safe document update and deletion workflows.
 - FastAPI backend and REST endpoints.
 - Streamlit frontend and document management workspace.
+- Retrieval and answerability evaluation benchmarks.
 - Automated unit and integration tests.
 
-### Further Development
-- Quantitative bilingual retrieval and answer-quality benchmarks.
-- Expanded evaluation dataset for English and Roman Urdu.
+### Remaining Development
 - Authentication and role-based authorization.
-- Multi-company data isolation.
 - Production security and operational safeguards.
-- Deployment, monitoring, and logging improvements.
+- Docker configuration and deployment preparation.
+- Final documentation and release verification.
+
+Multi-company data isolation and more extensive enterprise capabilities are future extensions rather than part of the current implementation.
 
 ## Design Goals
 
@@ -347,9 +432,13 @@ Test coverage includes:
 
 This is an actively developed portfolio project, not a production-certified customer support platform.
 
-Authentication, role-based authorization, multi-company isolation, and production deployment safeguards have not yet been implemented. Conversation history is currently maintained within the Streamlit session rather than persisted in a database.
+Authentication, role-based authorization, multi-company isolation, and production deployment safeguards have not yet been implemented.
+
+Conversation history is currently maintained within the Streamlit session rather than persisted in a database.
 
 Conflict detection and answerability classification rely on LLM judgments and require broader evaluation before production use.
+
+The current evaluation uses a small synthetic policy dataset. Larger, independently prepared datasets and real-world company documents are needed for more reliable performance assessment.
 
 ## Author
 

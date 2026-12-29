@@ -1,7 +1,13 @@
 
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    UploadFile
+)
 from starlette.concurrency import run_in_threadpool
 
 from api.dependencies import (

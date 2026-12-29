@@ -14,7 +14,10 @@ router = APIRouter(prefix="/chat", tags=["Chat"])
 
 
 @router.post("")
-async def chat(request: ChatRequest, pipeline=Depends(get_rag_pipeline)):
+async def chat(
+    request: ChatRequest,
+    pipeline=Depends(get_rag_pipeline)
+):
     if not request.question.strip():
         raise HTTPException(
             status_code=400,

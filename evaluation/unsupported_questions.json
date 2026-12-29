@@ -1,0 +1,98 @@
+
+{
+  "dataset_name": "Bilingual Support RAG Unsupported Question Evaluation",
+  "version": "1.2",
+  "questions": [
+    {
+      "id": "UN01",
+      "language": "english",
+      "category": "related_unsupported",
+      "question": "Can I get a refund after 30 days?",
+      "expected_status": "supported"
+    },
+    {
+      "id": "UN02",
+      "language": "english",
+      "category": "related_unsupported",
+      "question": "Is customer support available on Sundays?",
+      "expected_status": "supported"
+    },
+    {
+      "id": "UN03",
+      "language": "english",
+      "category": "related_unsupported",
+      "question": "Does express delivery cost extra?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN04",
+      "language": "english",
+      "category": "related_unsupported",
+      "question": "Does the warranty cover accidental damage?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN05",
+      "language": "english",
+      "category": "related_unsupported",
+      "question": "Can I pay using PayPal?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN06",
+      "language": "english",
+      "category": "related_unsupported",
+      "question": "Can I request a refund without an order number?",
+      "expected_status": "supported"
+    },
+    {
+      "id": "UN07",
+      "language": "english",
+      "category": "unrelated",
+      "question": "Where is the company headquarters?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN08",
+      "language": "english",
+      "category": "unrelated",
+      "question": "How can I apply for a job?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN09",
+      "language": "english",
+      "category": "unrelated",
+      "question": "Who is the company CEO?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN10",
+      "language": "english",
+      "category": "unrelated",
+      "question": "Does the company provide health insurance?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN11",
+      "language": "english",
+      "category": "unrelated",
+      "question": "How many employees work at the company?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN12",
+      "language": "roman_urdu",
+      "category": "unrelated",
+      "question": "Company ka office kahan hai?",
+      "expected_status": "insufficient"
+    },
+    {
+      "id": "UN13",
+      "language": "roman_urdu",
+      "category": "unrelated",
+      "question": "Job ke liye apply kaise karun?",
+      "expected_status": "insufficient"
+    }
+  ]
+}
